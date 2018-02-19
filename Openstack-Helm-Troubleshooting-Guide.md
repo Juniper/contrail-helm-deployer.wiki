@@ -15,7 +15,7 @@
      c) kubectl delete pvc <pvc-name> -n openstack. e.g. kubectl delete pvc mysql-data-mariadb-0 -n openstack 
 ```
 
-### How to troubleshoot when contrail vrouter agent pod stuck at “PodInitializing”?
+#### How to troubleshoot when contrail vrouter agent pod stuck at “PodInitializing”?
 
 Check contrail vrouter-agent pod status and container logs with following command: 
 * Describe pod with following command to check events:
@@ -40,3 +40,18 @@ The above error pointing to missing kernel headers from the host OS. Please inst
 ```
 # apt-get install linux-headers-$(uname -r)
 ```
+
+#### Compute nodes with single interface face issues during docker image download
+
+When your compute nodes have single interface you might face an issue in downloading contrail images during vrouter-agent POD creation. The issue is caused by network connection lost during vhost0 creation and init-kernel during agent POD creation. To above this issue it is recommended downloading contrail images on all compute nodes manually using following commands:
+```
+Download contrail-nodemgr
+# docker pull docker.io/opencontrail/contrail-nodemgr:5.0.0-175-centos7-newton
+
+Download contrail-agent
+# docker pull docker.io/opencontrail/contrail-agent-vrouter:5.0.0-175-centos7-newton
+
+Download contrail-agent-vrouter-init-kernel (vRouter Kernel Module compilation and kernel load)
+# # docker pull docker.io/opencontrail/contrail-agent-vrouter-init-kernel:5.0.0-175-ubuntu16-newton
+```
+You will not face this issue with compute node with multiple interfaces and where a separate interface is used for a control-data plane.  
