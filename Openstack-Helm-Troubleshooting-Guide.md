@@ -1,7 +1,7 @@
-### Wiki where we maintain issues/solutions related to openstack-helm aio/multinode installation 
+## Wiki where we maintain issues/solutions related to openstack-helm aio/multinode installation 
 
 
-#### In Openstack-helm deployment, ceph pods are all functional but mariadb is not coming up? 
+### In Openstack-helm deployment, ceph pods are all functional but mariadb is not coming up? 
 
      Solution: "helm delete --purge mariadb" does not cleanup all the objects it creates. 
   
@@ -15,10 +15,10 @@
      c) kubectl delete pvc <pvc-name> -n openstack. e.g. kubectl delete pvc mysql-data-mariadb-0 -n openstack 
 ```
 
-#### How to troubleshoot when contrail vrouter agent pod stuck at “PodInitializing”?
+### How to troubleshoot when contrail vrouter agent pod stuck at “PodInitializing”?
 
 Check contrail vrouter-agent pod status and container logs with following command: 
-* Describe pod with following command to check events:
+* Describe pod with the following command to check events:
 ```
 # kubectl describe pods contrail-vrouter-agent-8g4gk -n kube-system
 vents:
@@ -28,7 +28,7 @@ vents:
   Warning  BackOff     7m (x960 over 3h)  kubelet, ubuntu-contrail-12  Back-off restarting failed container
   Warning  FailedSync  2m (x983 over 3h)  kubelet, ubuntu-contrail-12  Error syncing pod
 ```
-From describe command check which container in the POD is failing and in error state, in the above scenarios the container “contrail-agent-init-kernel” failed, which runs initially to compile vRouter for OS kernel module.
+From "kubectl describe" command check which container in the POD is failing and in error state, in the above scenarios the container “contrail-agent-init-kernel” failed, which runs initially to compile vRouter for OS kernel module.
 ```
 # kubectl logs -f contrail-vrouter-agent-s9fqc -c contrail-agent-init-kernel -n kube-system
 INFO: detected linux id: ubuntu
@@ -36,14 +36,14 @@ INFO: Compiling vrouter kernel module for ubuntu...
 INFO: Load kernel module for kver=4.4.0-87-generic
 ERROR: There is no kernel headers in /usr/src for current kernel. Exiting…
 ```
-The above error pointing to missing kernel headers from the host OS. Please install linux header using following command.
+The above error pointing to missing kernel headers from the host OS. Please install Linux header using the following command.
 ```
 # apt-get install linux-headers-$(uname -r)
 ```
 
-#### Compute nodes with single interface face issues during docker image download
+### Compute nodes with single interface face issues during docker image download
 
-When your compute nodes have single interface you might face an issue in downloading contrail images during vrouter-agent POD creation. The issue is caused by network connection lost during vhost0 creation and init-kernel during agent POD creation. To above this issue it is recommended downloading contrail images on all compute nodes manually using following commands:
+When your compute nodes have the single interface you might face an issue in downloading contrail images during vrouter-agent POD creation. The issue is caused by network connection lost during vhost0 creation and init-kernel during agent POD creation. To above this issue it is recommended downloading contrail images on all compute nodes manually using following commands:
 ```
 Download contrail-nodemgr
 # docker pull docker.io/opencontrail/contrail-nodemgr:5.0.0-175-centos7-newton
