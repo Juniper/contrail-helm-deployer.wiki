@@ -14,3 +14,29 @@
 
      c) kubectl delete pvc <pvc-name> -n openstack. e.g. kubectl delete pvc mysql-data-mariadb-0 -n openstack 
 ```
+
+### How to troubleshoot when contrail vrouter agent pod stuck at “PodInitializing”?
+
+Check contrail vrouter-agent pod status and container logs with following command: 
+* Describe pod with following command to check events:
+```
+# kubectl describe pods contrail-vrouter-agent-8g4gk -n kube-system
+vents:
+  Type     Reason      Age                From                         Message
+  ----     ------      ----               ----                         -------
+  Normal   Pulled      47m (x39 over 3h)  kubelet, ubuntu-contrail-12  Container image "10.13.82.36:5000/contrail-agent-vrouter-init-kernel:5.0.0-170-ubuntu16-newton" already present on machine
+  Warning  BackOff     7m (x960 over 3h)  kubelet, ubuntu-contrail-12  Back-off restarting failed container
+  Warning  FailedSync  2m (x983 over 3h)  kubelet, ubuntu-contrail-12  Error syncing pod
+```
+From describe command check which container in the POD is failing and in error state, in the above scenarios the container “contrail-agent-init-kernel” failed, which runs initially to compile vRouter for OS kernel module.
+```
+# kubectl logs -f contrail-vrouter-agent-s9fqc -c contrail-agent-init-kernel -n kube-system
+INFO: detected linux id: ubuntu
+INFO: Compiling vrouter kernel module for ubuntu...
+INFO: Load kernel module for kver=4.4.0-87-generic
+ERROR: There is no kernel headers in /usr/src for current kernel. Exiting…
+```
+The above error pointing to missing kernel headers from the host OS. Please install linux header using following command.
+```
+# apt-get install linux-headers-$(uname -r)
+```
