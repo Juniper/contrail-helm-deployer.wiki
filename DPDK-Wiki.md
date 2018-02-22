@@ -48,3 +48,8 @@
   -t opencontrail/contrail-agent-vrouter-dpdk:5.0.0-20180220070035-centos7-newton \
   --force --bind=ixgbe $PCI_ADDRESS
   ```
+* Bring up the interface
+  ```bash
+  ifup p6p1
+  ifdown p6p1
+  ```
