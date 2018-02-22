@@ -8,6 +8,7 @@
 * Socket(s): 2
 * NUMA node(s): 2
 * RAM: 132GB
+* 10GB physical NIC
 
 
 #### Instructions to bring up vrouter dpdk
@@ -38,3 +39,12 @@
   ```
 * Then install the vrouter charts
 
+#### Re-Deploying vrouter charts for dpdk
+* unbind interface from dpdk driver
+  ```bash
+  export PHYSICAL_INTERFACE=p6p1
+  PCI_ADDRESS=$(ethtool -i ${PHYSICAL_INTERFACE} | grep bus-info | awk '{ print $2 }')
+  docker run  --entrypoint /opt/contrail/bin/dpdk_nic_bind.py -v /lib/modules:/lib/modules/ \
+  -t opencontrail/contrail-agent-vrouter-dpdk:5.0.0-20180220070035-centos7-newton \
+  --force --bind=ixgbe $PCI_ADDRESS
+  ```
