@@ -37,6 +37,12 @@
   CLOUD_ORCHESTRATOR: openstack
   AAA_MODE: cloud-admin
   ```
+Note: Check hugepages mount with following command use that in "values.yaml", in below example it is "/dev/hugepages"
+```
+# mount | grep huge
+cgroup on /sys/fs/cgroup/hugetlb type cgroup (rw,nosuid,nodev,noexec,relatime,hugetlb)
+hugetlbfs on /dev/hugepages type hugetlbfs (rw,relatime)
+```
 * Then install the vrouter charts
 
 #### Re-Deploying vrouter charts for dpdk
