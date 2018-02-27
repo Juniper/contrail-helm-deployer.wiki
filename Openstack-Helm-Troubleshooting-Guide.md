@@ -58,3 +58,13 @@ You will not face this issue with compute node with multiple interfaces and wher
 
 
 ## Troubleshooting VM creation in OpenContrail & OpenStack Helm Cluster (vRouter Agent & Calico Felix port 9091 conflict Issue):
+
+### Issue Description:
+
+VM creation is successful via OpenStack CLI or Horizon but there is no VIF attach to the VM and nova-compute logs were reporting following errors:
+
+```
+2018-02-27 05:17:06.864 1996 ERROR nova.virt.libvirt.vif [instance: 5dd76e8a-b80b-4ddb-a462-ff13554c1088] Command: sudo nova-rootwrap /etc/nova/rootwrap.conf vrouter-port-control --oper=add --uuid=5b0417d8-a4e7-4ab8-a990-f4415372cfe4 --instance_uuid=5dd76e8a-b80b-4ddb-a462-ff13554c1088 --vn_uuid=16695d77-2575-4d9b-bdde-b2317557351d --vm_project_uuid=bd4439035e7342e986356307c67c255b --ip_address=172.16.1.6 --ipv6_address=None --vm_name=Test-05 --mac=02:5b:04:17:d8:a4 --tap_name=tap5b0417d8-a4 --port_type=NovaVMPort --tx_vlan_id=-1 --rx_vlan_id=-1
+2018-02-27 05:17:06.864 1996 ERROR nova.virt.libvirt.vif [instance: 5dd76e8a-b80b-4ddb-a462-ff13554c1088] Exit code: 4
+2018-02-27 05:17:06.864 1996 ERROR nova.virt.libvirt.vif [instance: 5dd76e8a-b80b-4ddb-a462-ff13554c1088] Stdout: u'Request failed: 404 page not found\n\n’
+```
