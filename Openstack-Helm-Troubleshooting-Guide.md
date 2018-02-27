@@ -73,8 +73,9 @@ VM creation is successful via OpenStack CLI or Horizon but there is no VIF attac
 
 Create VM via CLI targeting one of the compute node, in below example host “ubuntu-contrail-10” is used for VM creation 
 ```
-openstack server create --flavor m1.tiny --image "Cirros 0.3.5 64-bit" --nic net-id=16695d77-2575-4d9b-bdde-b2317557351d Test-04 --availability-zone nova:ubuntu-contrail-10
+$ openstack server create --flavor m1.tiny --image "Cirros 0.3.5 64-bit" --nic net-id=16695d77-2575-4d9b-bdde-b2317557351d Test-04 --availability-zone nova:ubuntu-contrail-10
 ```
+
 While creating VM start monitoring "nova-compute” logs using following commands:
 ```
 $ kubectl get pods -n openstack -o wide | grep nova-compute
@@ -83,21 +84,24 @@ nova-compute-default-chhnc            1/1       Running                 0       
 
 $ kubectl logs -f nova-compute-default-chhnc -n openstack
 ```
-Above Errors is reported with "Exit Code 4” which indicates that “router-port-control” utility tried adding the port as per data received from nova but did not get “200 OK” and failed with “404 Page not found”, in this whole process port 9091 is used by vRouter-Agent for port addition/deletion/status update. In this cluster the port 9091 was used by “calico-felix” process and causing the issue. 
+Above Errors is reported with "Exit Code 4” which indicates that “router-port-control” utility tried adding the port as per config data received from Nova but did not get “200 OK” and failed with “404 Page not found”, in this whole process port 9091 is used by vRouter-Agent for port addition/deletion/status update. In this cluster the port 9091 was used by “calico-felix” process and causing the issue. 
 
 ```
-Port Conflict with calico-felix
-sudo netstat -anlp | grep 9091
+Port Conflict with calico-felix Cluster:
+$ sudo netstat -anlp | grep 9091
 tcp6       0      0 :::9091                :::*                    LISTEN      31171/calico-felix
 
-Normal operation
-netstat -anlp | grep 9091
+Normal Cluster:
+$ netstat -anlp | grep 9091
 tcp        0      0 0.0.0.0:9091            0.0.0.0:*               LISTEN      3198/contrail-vrout
 ```
 
-
-Other symptoms: When you restart contrail-vrouter-agent POD and check “/var/log/contrail/contrail-vrouter-agent.log” following SYS_ERR will be reported for 9091 port conflict.
+* Other symptoms: When you restart contrail-vrouter-agent POD and check “/var/log/contrail/contrail-vrouter-agent.log” following SYS_ERR will be reported for 9091 port conflict as well.
 
 ```
 2018-02-26 Mon 20:00:51:063.474 UTC  osh-contrail-multinode-4 [Thread 140487261325056, Pid 1]: TCP [SYS_ERR]: TcpServerMessageLog: Server   TCP bind(0.0.0.0:9091): Address already in use src/contrail-common/io/tcp_server.cc 95
 ```
+
+### Solution/Fix:
+
+Please make sure no other process uses port 9091 on compute host as port 9091 is used by Contrail-vRouter for port add/delete/status.
