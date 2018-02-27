@@ -92,7 +92,6 @@ HUGE_PAGES_DIR: /hugepages
   ```
 
 * Note: After installing nova charts for Kernel vRouter, below command needs to be executed, for the VM set  conf.nova.libvirt.virt_type-qemu and for VM set conf.nova.libvirt.virt_type=kvm
-
   ```bash
-helm upgrade nova nova --set images.tags.compute=docker.io/kolla/ubuntu-source-nova-compute:3.0.3 -f tools/overrides/mvp/nova-opencontrail.yaml --set conf.nova.libvirt.virt_type=qemu
+  helm upgrade nova nova --set images.tags.compute=docker.io/kolla/ubuntu-source-nova-compute:3.0.3 -f tools/overrides/mvp/nova-opencontrail.yaml --set conf.nova.libvirt.virt_type=qemu
   ```
