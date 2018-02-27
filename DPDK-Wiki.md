@@ -59,3 +59,34 @@ hugetlbfs on /dev/hugepages type hugetlbfs (rw,relatime)
   ifup p6p1
   ifdown p6p1
   ```
+## Additional Notes:
+
+### vRouter Kernel env variables
+'''
+contrail_env:
+ANALYTICS_NODES: 172.17.0.1
+CONTROLLER_NODES: 172.17.0.1
+LOG_LEVEL: SYS_NOTICE
+AGENT_MODE: nic
+CLOUD_ORCHESTRATOR: openstack
+AAA_MODE: cloud-admin
+'''
+### vRouter DPDK env variables
+'''
+contrail_env:
+ANALYTICS_NODES: 172.17.0.1
+CONTROLLER_NODES: 172.17.0.1
+LOG_LEVEL: SYS_NOTICE
+CLOUD_ORCHESTRATOR: openstack
+AAA_MODE: cloud-admin
+CPU_CORE_MASK: “0xf”
+DPDK_UIO_DRIVER: uio_pci_generic
+HUGE_PAGES: 32000
+AGENT_MODE: dpdk
+HUGE_PAGES_DIR: /hugepages
+'''
+
+Note: After installing nova charts for Kernel vRouter, below command needs to be executed, for the VM set  conf.nova.libvirt.virt_type-qemu and for VM set conf.nova.libvirt.virt_type=kvm
+'''
+helm upgrade nova nova --set images.tags.compute=docker.io/kolla/ubuntu-source-nova-compute:3.0.3 -f tools/overrides/mvp/nova-opencontrail.yaml --set conf.nova.libvirt.virt_type=qemu
+'''
