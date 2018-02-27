@@ -64,7 +64,7 @@ hugetlbfs on /dev/hugepages type hugetlbfs (rw,relatime)
 
 ### vRouter Kernel env variables
 
-  '''yaml
+  ```yaml
   contrail_env:
   ANALYTICS_NODES: 172.17.0.1
   CONTROLLER_NODES: 172.17.0.1
@@ -72,7 +72,7 @@ hugetlbfs on /dev/hugepages type hugetlbfs (rw,relatime)
   AGENT_MODE: nic
   CLOUD_ORCHESTRATOR: openstack
   AAA_MODE: cloud-admin
-  '''
+  ```
 
 ### vRouter DPDK env variables
 
