@@ -59,19 +59,23 @@ hugetlbfs on /dev/hugepages type hugetlbfs (rw,relatime)
   ifup p6p1
   ifdown p6p1
   ```
+
 ## Additional Notes:
 
 ### vRouter Kernel env variables
-'''
-contrail_env:
-ANALYTICS_NODES: 172.17.0.1
-CONTROLLER_NODES: 172.17.0.1
-LOG_LEVEL: SYS_NOTICE
-AGENT_MODE: nic
-CLOUD_ORCHESTRATOR: openstack
-AAA_MODE: cloud-admin
-'''
+
+  '''yaml
+  contrail_env:
+  ANALYTICS_NODES: 172.17.0.1
+  CONTROLLER_NODES: 172.17.0.1
+  LOG_LEVEL: SYS_NOTICE
+  AGENT_MODE: nic
+  CLOUD_ORCHESTRATOR: openstack
+  AAA_MODE: cloud-admin
+  '''
+
 ### vRouter DPDK env variables
+
 '''
 contrail_env:
 ANALYTICS_NODES: 172.17.0.1
