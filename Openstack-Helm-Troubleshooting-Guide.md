@@ -54,7 +54,7 @@ Download contrail-agent
 Download contrail-agent-vrouter-init-kernel (vRouter Kernel Module compilation and kernel load)
 # # docker pull docker.io/opencontrail/contrail-agent-vrouter-init-kernel:5.0.0-175-ubuntu16-newton
 ```
-You will not face this issue with compute node with multiple interfaces and where a separate interface is used for a control-data plane.  
+You will not face this issue with compute node with multiple interfaces where a separate interface is used for a control-data plane.  
 
 
 ## Troubleshooting VM creation in OpenContrail & OpenStack Helm Cluster (vRouter Agent & Calico Felix port 9091 conflict Issue):
