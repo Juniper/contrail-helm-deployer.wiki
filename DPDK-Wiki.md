@@ -20,6 +20,7 @@
 * **Note for DPDK Compute**: Tempoary Workaround before start installing the OSH charts, if DPDK compute is used and "/hugepages" is your hugepages directory then use below command to mount.
 
 ```bash
+(k8s-master)> mkdir /hugepages
 (k8s-master)> mount -t hugetlbfs hugetlbfs /hugepages
 
 For DPDK compute please export HUGE_PAGES ENV variable before install "libvirt" charts in next step.
