@@ -30,7 +30,7 @@
 (k8s-master)> export HUGE_PAGES_DIR="/hugepages"
 ```
 
-For DPDK compute you have to enable following manifests and please check "contrail-controller/values.yaml", which is by default set to false:
+For DPDK compute you have to enable following manifests and please check [contrail-vrouter/values.yaml](contrail-helm-deployer/contrail-vrouter/values.yaml), which is by default set to false:
 
 ```yaml
 manifests:
