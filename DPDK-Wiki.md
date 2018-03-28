@@ -27,7 +27,7 @@
 
 * export HUGE_PAGES ENV variable before you install "libvirt" charts
 ```bash
-(k8s-master)> export HUGE_PAGES_DIR=“/hugepages”
+(k8s-master)> export HUGE_PAGES_DIR="/hugepages"
 ```
 
 For DPDK compute you have to enable following manifests and please check "contrail-controller/values.yaml", which is by default set to false:
