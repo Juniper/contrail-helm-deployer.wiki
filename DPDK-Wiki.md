@@ -30,7 +30,7 @@
 (k8s-master)> export HUGE_PAGES_DIR="/hugepages"
 ```
 
-For DPDK compute you have to enable following manifests and please check [contrail-vrouter/values.yaml](contrail-helm-deployer/contrail-vrouter/values.yaml), which is by default set to false:
+For DPDK compute you have to enable following manifests and please check [contrail-vrouter/values.yaml](https://github.com/Juniper/contrail-helm-deployer/blob/master/contrail-vrouter/values.yaml), which is by default set to false:
 
 ```yaml
 manifests:
@@ -38,7 +38,7 @@ manifests:
   daemonset_dpdk: true
 ```
 
-## Sample contrail-vrouter/values.yaml file which has user input config for dpdk and kernel computes in a single cluster
+## Sample contrail-vrouter/values.yaml file which has sample user config needed for dpdk and kernel computes in a single cluster
 ```yaml
 global:
   images:
