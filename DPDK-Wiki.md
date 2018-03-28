@@ -25,12 +25,12 @@
 (k8s-master)> mount -t hugetlbfs hugetlbfs /hugepages
 ```
 
-* export HUGE_PAGES ENV variable before you install "libvirt" charts
+* Export HUGE_PAGES ENV variable before you install "libvirt" charts
 ```bash
 (k8s-master)> export HUGE_PAGES_DIR="/hugepages"
 ```
 
-For DPDK compute you have to enable following manifests and please check [contrail-vrouter/values.yaml](https://github.com/Juniper/contrail-helm-deployer/blob/master/contrail-vrouter/values.yaml), which is by default set to false:
+* For DPDK compute you have to enable following manifests and please check [contrail-vrouter/values.yaml](https://github.com/Juniper/contrail-helm-deployer/blob/master/contrail-vrouter/values.yaml), which is by default set to false:
 
 ```yaml
 manifests:
