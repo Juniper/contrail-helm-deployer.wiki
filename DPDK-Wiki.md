@@ -3,7 +3,7 @@
 #### System requirements on compute node for dpdk
 
 * OS: Ubuntu 16.04.2
-* Linux version: 4.4.0-62-generic
+* Linux version: 4.4.0-87-generic
 * CPU's: 32
 * Socket(s): 2
 * NUMA node(s): 2
@@ -17,81 +17,71 @@
   ```bash
   kubectl label node <node-name> opencontrail.org/vrouter-dpdk=enabled
   ```
-* In contrail-vrouter/values.yaml file set .Values.manifests.daemonset_dpdk to `true`
-  ```yaml
-  manifests:
-    daemonset_dpdk: true
-  ```
+* **Note for DPDK Compute**: Tempoary Workaround before start installing the OSH charts, if DPDK compute is used and "/hugepages" is your hugepages directory then use below command to mount.
 
-* Set the environment variable needed for dpdk container in contrail-vrouter/values.yaml
-  ```yaml
-  PHYSICAL_INTERFACE: p1p2
-  CPU_CORE_MASK: "0xf"
-  DPDK_UIO_DRIVER: uio_pci_generic
-  HUGE_PAGES: 32000
-  AGENT_MODE: dpdk
-  HUGE_PAGES_DIR: /dev/hugepages
-  VROUTER_GATEWAY: 8.0.0.254
-  CONTROLLER_NODES: 10.87.65.248
-  LOG_LEVEL: SYS_NOTICE
-  CLOUD_ORCHESTRATOR: openstack
-  AAA_MODE: cloud-admin
-  ```
-Note: Check hugepages mount with following command and use that in "values.yaml", in below example it is "/dev/hugepages"
+```bash
+(k8s-master)> mount -t hugetlbfs hugetlbfs /hugepages
+
+For DPDK compute please export HUGE_PAGES ENV variable before install "libvirt" charts in next step.
+
+(k8s-master)> export HUGE_PAGES_DIR=“/hugepages”
 ```
-# mount | grep huge
-cgroup on /sys/fs/cgroup/hugetlb type cgroup (rw,nosuid,nodev,noexec,relatime,hugetlb)
-hugetlbfs on /dev/hugepages type hugetlbfs (rw,relatime)
+
+Contrail Helm now supports single parent chart and you can define "contrail_env" in a single file and use single Helm install command for Contrail provisioning. Please create "/tmp/contrail.yaml" with all the "contrail_env" as per your enviroment using following command.
+Please note in below example 10.13.82.0/24 is MGMT & K8S clsuter host network and 192.168.1.0/24 is Contrail "Control-Data" network.
+
+For **DPDK Compute** you have to enable following manifest and please check DPDK sample "/tmp/contrail.yaml":
+
+* configmap_vrouter_dpdk: true
+* daemonset_dpdk: true
+
+## **Sample config file for Kernel and DPDK Multi-node Setup**
+
+```bash
+(k8s-master)> tee /tmp/contrail.yaml << EOF
+  global:
+    contrail_env:
+      LOG_LEVEL: SYS_NOTICE
+      CONTROLLER_NODES: 10.13.82.43,10.13.82.44,10.13.82.45
+      CONTROL_NODES: 192.168.1.43,192.168.1.44,192.168.1.45
+      BGP_PORT: 1179
+      CLOUD_ORCHESTRATOR: openstack
+      AAA_MODE: cloud-admin
+      CONTROL_DATA_NET_LIST: 192.168.1.0/24
+      VROUTER_GATEWAY: 192.168.1.1
+
+# section of vrouter template for kernel mode
+    contrail_env_vrouter_kernel:
+      AGENT_MODE: nic
+
+# section of vrouter template for dpdk mode
+    contrail_env_vrouter_dpdk:
+      DPDK_MEM_PER_SOCKET: 1024
+      PHYSICAL_INTERFACE: bond0.2003
+      #PHYSICAL_INTERFACE: bond0
+      #PHYSICAL_INTERFACE: p3p1
+      CPU_CORE_MASK: "0xff"
+      DPDK_UIO_DRIVER: uio_pci_generic
+      HUGE_PAGES: 49000
+      AGENT_MODE: dpdk
+      HUGE_PAGES_DIR: /hugepages
+
+  node:
+    host_os: ubuntu
+
+# Chart level variables like manifests, labels which are local to subchart
+# Can be updated from the parent chart like below
+# Example of overriding values of subchart, where contrail-vrouter is name of the subchart
+    contrail-vrouter:
+      manifests:
+        configmap_vrouter_dpdk: true
+        daemonset_dpdk: true
+EOF
 ```
-* Then install the vrouter charts
 
-#### Re-Deploying vrouter charts for dpdk
-* unbind interface from dpdk driver
-  ```bash
-  export PHYSICAL_INTERFACE=p6p1
-  PCI_ADDRESS=$(ethtool -i ${PHYSICAL_INTERFACE} | grep bus-info | awk '{ print $2 }')
-  docker run  --entrypoint /opt/contrail/bin/dpdk_nic_bind.py -v /lib/modules:/lib/modules/ \
-  -t opencontrail/contrail-agent-vrouter-dpdk:5.0.0-20180220070035-centos7-newton \
-  --force --bind=ixgbe $PCI_ADDRESS
-  ```
-* Bring up the interface
-  ```bash
-  ifup p6p1
-  ifdown p6p1
-  ```
+Here is helm install command to deploy Contrail helm chart after setting configuration parameters in "/tmp/contrail.yaml" files.
 
-## Additional Notes:
-
-### vRouter Kernel env variables
-
-  ```yaml
-  contrail_env:
-  ANALYTICS_NODES: 172.17.0.1
-  CONTROLLER_NODES: 172.17.0.1
-  LOG_LEVEL: SYS_NOTICE
-  AGENT_MODE: nic
-  CLOUD_ORCHESTRATOR: openstack
-  AAA_MODE: cloud-admin
-  ```
-
-### vRouter DPDK env variables
-
-
-  ```yaml
-contrail_env:
-ANALYTICS_NODES: 172.17.0.1
-CONTROLLER_NODES: 172.17.0.1
-LOG_LEVEL: SYS_NOTICE
-CLOUD_ORCHESTRATOR: openstack
-AAA_MODE: cloud-admin
-CPU_CORE_MASK: “0xf”
-DPDK_UIO_DRIVER: uio_pci_generic
-HUGE_PAGES: 32000
-AGENT_MODE: dpdk
-HUGE_PAGES_DIR: /hugepages
-  ```
-
-* Note: After installing nova charts for Kernel vRouter, below command needs to be executed, for the VM set  conf.nova.libvirt.virt_type-qemu and for BMS set conf.nova.libvirt.virt_type=kvm
-  ```bash
-  helm upgrade nova nova --set images.tags.compute=docker.io/kolla/ubuntu-source-nova-compute:3.0.3 -f tools/overrides/mvp/nova-opencontrail.yaml --set conf.nova.libvirt.virt_type=qemu
-  ```
+```bash
+(k8s-master)>  cd ${CHD_PATH}
+(k8s-master)>  helm install --name contrail ${CHD_PATH}/contrail --namespace=contrail --values=/tmp/contrail.yaml
+```
