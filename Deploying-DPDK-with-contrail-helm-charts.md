@@ -17,18 +17,6 @@
   ```bash
   kubectl label node <node-name> opencontrail.org/vrouter-dpdk=enabled
   ```
-* Temporary workaround for [mount type propogation issue](https://bugs.launchpad.net/juniperopenstack/+bug/1759431): 
- For example if you choose "/hugepages" as your hugepages directory, then use below commands to manually mount it on all dpdk nodes
-
-```bash
-(k8s-master)> mkdir /hugepages
-(k8s-master)> mount -t hugetlbfs hugetlbfs /hugepages
-```
-
-* Export HUGE_PAGES ENV variable before you install "libvirt" charts
-```bash
-(k8s-master)> export HUGE_PAGES_DIR="/hugepages"
-```
 
 * For DPDK compute you have to enable following manifests and please check [contrail-vrouter/values.yaml](https://github.com/Juniper/contrail-helm-deployer/blob/master/contrail-vrouter/values.yaml), which is by default set to false:
 
@@ -76,7 +64,6 @@ global:
     DPDK_UIO_DRIVER: uio_pci_generic
     HUGE_PAGES: 48000
     AGENT_MODE: dpdk
-    HUGE_PAGES_DIR: /hugepages
   node:
     host_os: ubuntu
 
