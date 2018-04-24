@@ -26,7 +26,7 @@ manifests:
   daemonset_dpdk: true
 ```
 
-## Sample contrail-vrouter/values.yaml file which has sample user config needed for dpdk and kernel computes in a single cluster
+#### Sample contrail-vrouter/values.yaml file which has sample user config needed for dpdk and kernel computes in a single cluster
 ```yaml
 global:
   images:
