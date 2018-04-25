@@ -7,6 +7,9 @@ RBAC in OpenStack Helm currently works in conjunction with Keystone relying on u
 
 API level access is controlled by the list of rules. Attachment point for the rules is global-system-config, domain and project. Resource level access is controlled by permissions embedded in the object. 
 
+## OpenStack and Contrail Helm RBAC support
+
+There are no major changes in Contrail RBAC implementation so existing Contrail RBAC feature will fully work in Helm deployment as well. Please check reference link for more detail about RBAC feature
 
 ### Reference
 [Contrail RBAC](https://github.com/Juniper/contrail-controller/wiki/RBAC)
