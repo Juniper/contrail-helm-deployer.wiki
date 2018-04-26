@@ -116,3 +116,5 @@ manifests:
   daemonset_kernel: true
   daemonset_dpdk: true
 ```
+
+Note: Re-run compute-kit.sh script after installing contrail charts 
