@@ -10,6 +10,9 @@
 * RAM: 132GB
 * 10GB physical NIC (Niantic NIC)
 
+#### Instructions for openstack-helm charts
+
+Before installing compute-kit, `export HUGE_PAGES_DIR="/dev/hugepages"`
 
 #### Instructions to bring up vrouter dpdk
 
