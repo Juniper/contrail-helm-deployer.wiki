@@ -9,7 +9,7 @@ contrail-controller     1               Wed Apr 25 20:05:12 2018        DEPLOYED
 contrail-thirdparty     1               Wed Apr 25 20:05:08 2018        DEPLOYED        contrail-thirdparty-0.1.0       contrail
 contrail-vrouter        1               Wed Apr 25 20:05:22 2018        DEPLOYED        contrail-vrouter-0.1.0          contrail
 ```
-In this output contrail-analytics, contrail-controller, contrail-thirdparty and contrail-vrouter are the release name of the charts
+In this output contrail-analytics, contrail-controller, contrail-thirdparty and contrail-vrouter are release name of the charts
 
 ### Export the environment variables and generate the override file
 
