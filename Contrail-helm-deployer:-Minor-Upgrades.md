@@ -18,11 +18,13 @@ In this output contrail-analytics, contrail-controller, contrail-thirdparty and 
 export CONTRAIL_TAG="5.0.0.1-ocata"
 export CONTRAIL_REGISTRY="REGISTRY_NAME"
 
+export CHD_PATH=/path/to/contrail-helm-deployer
+
 # [Optional] only if you are pulling images from a private docker registry
 export CONTRAIL_REG_USERNAME="abc@abc.com"
 export CONTRAIL_REG_PASSWORD="password"
 
-tee /tmp/contrail-images.yaml << EOF
+tee /tmp/contrail-imagesv2.yaml << EOF
 global:
   images:
     tags:
@@ -71,3 +73,33 @@ export CONTRAIL_REGISTRY_ARG="--values=/tmp/contrail-registry-auth.yaml "
 ```
 
 **Note:** Its suggested to have your env variables global.contrail_env stored in a separate file
+Sample contrail env file
+```yaml
+global:
+  contrail_env:
+    CONTROLLER_NODES: 192.168.1.10
+    CONTROL_NODES: 192.168.1.10
+    LOG_LEVEL: SYS_NOTICE
+    CLOUD_ORCHESTRATOR: openstack
+    AAA_MODE: cloud-admin
+    CONTROL_DATA_NET_LIST: 192.168.1.0/24
+    VROUTER_GATEWAY: 192.168.1.1
+```
+
+### Upgrading contrail helm charts
+
+```bash
+helm upgrade <release-name> ${CHD_PATH}/<contrail-chart-name> \
+--values=/tmp/contrail-imagesv2.yaml \
+--values=/path/to/contrail_env/file \
+${CONTRAIL_REGISTRY_ARG}
+```
+
+Sample upgrade command for contrail-controller chart 
+```bash
+helm upgrade contrail-controller ${CHD_PATH}/contrail-controller \
+--values=/tmp/contrail-imagesv2.yaml \
+--values=/tmp/contrail-env.yaml \
+${CONTRAIL_REGISTRY_ARG}
+```
+
