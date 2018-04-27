@@ -12,7 +12,7 @@
 
 #### Instructions for openstack-helm charts
 
-Before installing compute-kit, `export HUGE_PAGES_DIR="/dev/hugepages"`
+Before installing compute-kit.sh, `export HUGE_PAGES_DIR="/dev/hugepages"`
 
 #### Instructions to bring up vrouter dpdk
 
