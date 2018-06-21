@@ -107,3 +107,5 @@ global:
         SRIOV_PHYSICAL_INTERFACE: "p2p2"
         SRIOV_PHYS_NET: "physnet1"
 ```
+
+Now deploy contrail charts as mentioned in this [doc](https://github.com/Juniper/contrail-helm-deployer/blob/master/doc/contrail-osh-multinode-install.md#installation-of-contrail-helm-charts)
