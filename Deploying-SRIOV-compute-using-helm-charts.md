@@ -78,4 +78,32 @@ nodes:
       value: enabled
 ```
 
-### Deploy kubernetes
+### Deploy kubernetes 
+Deploy kubernetes as mentioned in [multinode-doc](https://github.com/Juniper/contrail-helm-deployer/blob/master/doc/contrail-osh-multinode-install.md#pre-requisites)
+
+### Deploy openstack-helm charts 
+Deploy openstack-helm charts as mentioned in this [link](https://github.com/Juniper/contrail-helm-deployer/blob/master/doc/contrail-osh-multinode-install.md#installation-of-openstack-helm-charts)
+
+### Preparing nova config for SRIOV nodes
+
+After deploying openstack-helm charts, edit `${OSH_PATH}/tools/deployment/multinode/144-sriov-compute-kit-opencontrail.sh` path, according to your setup. Make sure to change SRIOV_DEV1 and SRIOV_DEV2 interface name. By default. label level configuration is set. To set node level configuration, please refer to [this doc](https://github.com/Juniper/openstack-helm/blob/master/doc/source/devref/node-and-label-specific-configurations.rst#node-and-label-specific-configurations)
+
+### Deploying contrail-sriov pods using vrouter chart
+
+Sample environment specific values needed by SRIOV, you can have more nodes and respective env variables under the per_compute_info
+
+```yaml
+global:
+  contrail_env:
+    CONTROLLER_NODES: 10.87.64.112
+    CONTROL_NODES: 172.16.10.22
+    VROUTER_GATEWAY: 172.16.10.5
+    BGP_PORT: 1179
+  contrail_env_vrouter_sriov:
+    SRIOV: true
+    per_compute_info:
+      - node_name: "5b3s1-node3.englab.juniper.net"
+        SRIOV_VF:  10
+        SRIOV_PHYSICAL_INTERFACE: "p2p2"
+        SRIOV_PHYS_NET: "physnet1"
+```
